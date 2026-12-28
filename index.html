@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Tree Editor</title>
+<meta name="description" content="Offline-capable family tree editor with genealogical rule checking. Russian, English, Spanish. Works on phones.">
+<meta name="theme-color" content="#1c6a74">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"><path d="M13 3v6M5 21v-6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6M13 9v6"/></g><g fill="var(--accent)"><circle cx="13" cy="4" r="2.6"/><circle cx="5" cy="21.5" r="2.6"/><circle cx="13" cy="21.5" r="2.6"/><circle cx="21" cy="21.5" r="2.6"/></g></svg>
+      <input id="titleInput" type="text" value="" data-i18n-aria="titleLabel">
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="btnAdd" data-i18n="add"></button>
+      <button class="btn" id="btnUndo" data-i18n-title="undoTip" data-i18n-aria="undo" disabled><span class="lbl" data-i18n="undo"></span><span class="ico" aria-hidden="true">↶</span></button>
+      <button class="btn" id="btnRedo" data-i18n-title="redoTip" data-i18n-aria="redo" disabled><span class="lbl" data-i18n="redo"></span><span class="ico" aria-hidden="true">↷</span></button>
+      <div id="searchWrap"><input id="search" type="search" data-i18n-ph="search" data-i18n-aria="searchAria" autocomplete="off"><div id="results"></div></div>
+      <span class="spacer"></span>
+      <label class="chk" id="strictLabel" data-i18n-title="strictTip"><input type="checkbox" id="strict" checked><span class="lbl-long" data-i18n="strict"></span><span class="lbl-short" data-i18n="strictShort"></span></label>
+      <button class="btn" id="btnIssues"><span data-i18n="issues"></span> <span class="badge ok" id="issueBadge">0</span></button>
+    </div>
+    <div class="hdr-right">
+      <select id="lang" class="sel" data-i18n-aria="language"></select>
+      <div class="menu" id="fileMenu">
+        <button class="btn" id="btnFile" aria-haspopup="true" data-i18n="file"></button>
+        <div class="drop" role="menu">
+          <button data-m="new" data-i18n="menu.new"></button>
+          <button data-m="sample" data-i18n="menu.sample"></button>
+          <hr>
+          <button data-m="open" data-i18n="menu.open"></button>
+          <button data-m="json" data-i18n="menu.json"></button>
+          <button data-m="ged" data-i18n="menu.ged"></button>
+          <button data-m="svg" data-i18n="menu.svg"></button>
+          <button data-m="png" data-i18n="menu.png"></button>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="fileIn" accept=".json,.ged,.gedcom,.txt" hidden>
+  </header>
+  <main>
+    <section id="stage" data-i18n-aria="canvasAria">
+      <svg id="svg" role="img" data-i18n-aria="treeAria"><g id="world"></g></svg>
+      <div class="legend" aria-hidden="true">
+        <span><i></i><span data-i18n="legend.marriage"></span></span><span><i class="dash"></i><span data-i18n="legend.partner"></span></span><span><i class="dot"></i><span data-i18n="legend.divorced"></span></span>
+      </div>
+      <div class="zoomctl">
+        <button class="btn icon" id="zIn" data-i18n-aria="zoom.in">+</button>
+        <button class="btn icon" id="zOut" data-i18n-aria="zoom.out">−</button>
+        <button class="btn icon" id="zFit" data-i18n-aria="zoom.fit" data-i18n-title="zoom.fit">⤢</button>
+      </div>
+      <div id="empty"><div class="card">
+        <h2 data-i18n="empty.title"></h2>
+        <p data-i18n="empty.text"></p>
+        <div class="row"><button class="btn primary" id="emAdd" data-i18n="empty.add"></button><button class="btn" id="emSample" data-i18n="empty.sample"></button><button class="btn" id="emOpen" data-i18n="empty.open"></button></div>
+      </div></div>
+    </section>
+    <aside id="panel">
+      <div class="tabs">
+        <button data-tab="person" class="on" data-i18n="tab.person"></button>
+        <button data-tab="issues" data-i18n="tab.issues"></button>
+        <span class="grow"></span>
+        <button class="sheetbtn" id="sheetExpand" data-i18n-aria="panel.expand">⤒</button>
+        <button class="sheetbtn" id="panelClose" data-i18n-aria="panel.close">×</button>
+      </div>
+      <div class="pbody" id="tabPerson"><div id="pHead"></div><div id="pForm"></div><div id="pRel"></div><div id="pIssues"></div></div>
+      <div class="pbody" id="tabIssues" style="display:none"></div>
+    </aside>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+<div id="modalRoot"></div>
+
+<script src="src/logic.js"></script>
+<script src="src/i18n.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

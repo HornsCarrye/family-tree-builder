@@ -1,0 +1,13 @@
+{
+  "name": "genealogy-editor",
+  "version": "1.0.0",
+  "description": "Family tree editor with genealogical rule checking. Russian, English, Spanish. Works on phones and offline.",
+  "license": "MIT",
+  "private": false,
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "build": "node build.js",
+    "start": "npx --yes serve ."
+  },
+  "keywords": ["genealogy", "family-tree", "gedcom", "pwa", "i18n"]
+}
